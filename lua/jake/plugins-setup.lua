@@ -56,7 +56,7 @@ return packer.startup(function(use)
 
   -- telescope fuzzy finder
   use({ "nvim-telescope/telescope-fzf-native.nvim", run = "make" }) -- dependency for better sorting performance
-  use({ "nvim-telescope/telescope.nvim", branch = "0.1.x" }) -- fuzzy finder
+  use({ "nvim-telescope/telescope.nvim" }) -- fuzzy finder
   use({ "nvim-telescope/telescope-ui-select.nvim" }) -- for showing lsp code actions
 
   -- autocompletion

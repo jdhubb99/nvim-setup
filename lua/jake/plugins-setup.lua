@@ -92,15 +92,7 @@ return packer.startup(function(use)
   -- treesitter configuration
   use({
     "nvim-treesitter/nvim-treesitter",
-    run = function()
-      local ts_update = require("nvim-treesitter.install").update({ with_sync = true })
-      ts_update()
-    end,
-  })
-
-  -- treesitter
-  use({
-    "nvim-treesitter/nvim-treesitter",
+    branch = "main",
     run = function()
       local ts_update = require("nvim-treesitter.install").update({ with_sync = true })
       ts_update()
@@ -115,7 +107,7 @@ return packer.startup(function(use)
   use("lewis6991/gitsigns.nvim") -- show line modifications on left hand side
 
   -- buffer line
-  use({'akinsho/bufferline.nvim', tag = "v3.*", requires = 'nvim-tree/nvim-web-devicons'})
+  use({'akinsho/bufferline.nvim', tag = "v4.*", requires = 'nvim-tree/nvim-web-devicons'})
 
   -- github copilot
   use("github/copilot.vim")

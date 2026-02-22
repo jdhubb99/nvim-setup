@@ -1,18 +1,6 @@
--- import lspconfig plugin safely
-local lspconfig_status, lspconfig = pcall(require, "lspconfig")
-if not lspconfig_status then
-  return
-end
-
 -- import cmp-nvim-lsp plugin safely
 local cmp_nvim_lsp_status, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
 if not cmp_nvim_lsp_status then
-  return
-end
-
--- import typescript plugin safely
-local typescript_setup, typescript = pcall(require, "typescript")
-if not typescript_setup then
   return
 end
 
@@ -37,73 +25,35 @@ local on_attach = function(client, bufnr)
   keymap.set("n", "K", "<cmd>Lspsaga hover_doc<CR>", opts) -- show documentation for what is under cursor
   keymap.set("n", "<leader>o", "<cmd>LSoutlineToggle<CR>", opts) -- see outline on right hand side
 
-  -- typescript specific keymaps (e.g. rename file and update imports)
-  if client.name == "tsserver" then
-    keymap.set("n", "<leader>rf", ":TypescriptRenameFile<CR>") -- rename file and update imports
-    keymap.set("n", "<leader>oi", ":TypescriptOrganizeImports<CR>") -- organize imports (not in youtube nvim video)
-    keymap.set("n", "<leader>ru", ":TypescriptRemoveUnused<CR>") -- remove unused variables (not in youtube nvim video)
+  -- typescript specific keymaps
+  if client.name == "ts_ls" then
+    keymap.set("n", "<leader>oi", "<cmd>lua vim.lsp.buf.execute_command({command = '_typescript.organizeImports', arguments = {vim.api.nvim_buf_get_name(bufnr)}})<CR>", opts)
   end
 end
 
 -- enables autocompletion
 local capabilities = cmp_nvim_lsp.default_capabilities()
 
--- configure html server
-lspconfig["html"].setup({
-  capabilities = capabilities,
-  on_attach = on_attach
-})
+-- shared config applied to all servers
+local servers = { "html", "ts_ls", "cssls", "tailwindcss", "astro", "graphql", "pyright" }
 
--- configure typescript server
-typescript.setup({
-  server = {
+for _, server in ipairs(servers) do
+  vim.lsp.config(server, {
     capabilities = capabilities,
-    on_attach = on_attach
-  }
-})
-
--- configure css server
-lspconfig["cssls"].setup({
-  capabilities = capabilities,
-  on_attach = on_attach
-})
-
--- configure tailwind server
-lspconfig["tailwindcss"].setup({
-  capabilities = capabilities,
-  on_attach = on_attach
-})
-
--- configure astro server
-lspconfig["astro"].setup({
-  capabilities = capabilities,
-  on_attach = on_attach
-})
-
--- configure graphql server
-lspconfig["graphql"].setup({
-  capabilities = capabilities,
-  on_attach = on_attach
-})
-
--- configure pyright server
-lspconfig["pyright"].setup({
-  capabilities = capabilities,
-  on_attach = on_attach
-})
+    on_attach = on_attach,
+  })
+end
 
 -- configure lua server (with special settings)
-lspconfig["lua_ls"].setup({
+vim.lsp.config("lua_ls", {
   capabilities = capabilities,
   on_attach = on_attach,
-  settings = { -- custom settings for lua
+  settings = {
     Lua = {
-      -- make the language server recognize "vim" global
       diagnostics = {
         globals = { "vim" },
       },
       workspace = {
-        -- make language server aware of runtime files
         library = {
           [vim.fn.expand("$VIMRUNTIME/lua")] = true,
           [vim.fn.stdpath("config") .. "/lua"] = true,
@@ -112,3 +62,6 @@ lspconfig["lua_ls"].setup({
     },
   },
 })
+
+vim.lsp.enable(servers)
+vim.lsp.enable("lua_ls")

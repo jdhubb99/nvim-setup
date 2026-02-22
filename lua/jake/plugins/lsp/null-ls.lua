@@ -5,22 +5,27 @@ if not setup then
 end
 
 local formatting = null_ls.builtins.formatting -- to setup formatters
-local diagnostics = null_ls.builtins.diagnostics -- to setup linters
 
 -- to setup format on save
 local augroup = vim.api.nvim_create_augroup("LspFormatting", {})
 
+local sources = {
+  formatting.prettier,
+  formatting.stylua,
+}
+
+-- eslint_d from none-ls-extras (may not be installed yet on first run)
+local eslint_ok, eslint_d = pcall(require, "none-ls.diagnostics.eslint_d")
+if eslint_ok then
+  table.insert(sources, eslint_d.with({
+    condition = function(utils)
+      return utils.root_has_file(".eslintrc.js")
+    end,
+  }))
+end
+
 null_ls.setup({
-  sources = {
-    formatting.prettier,
-    formatting.stylelua,
-    diagnostics.eslint_d.with({ -- js/ts linter
-      -- only enable eslint if root has .eslintrc.js
-      condition = function(utils)
-        return utils.root_has_file(".eslintrc.js") -- change file extension if you use something else
-      end,
-    }),
-  },
+  sources = sources,
 
   -- configure format on save
   on_attach = function(current_client, bufnr)
